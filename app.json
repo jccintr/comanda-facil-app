@@ -14,7 +14,7 @@
       "backgroundColor": "#191512"
     },
     "android": {
-      "package": "br.com.comandafacil.app",
+      "package": "com.jcsoftware.comandafacil",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
@@ -33,6 +33,13 @@
     ],
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "7342eb41-5448-4fa3-b4cb-6e4239bc552f"
+      }
+    },
+    "owner": "jccintr"
   }
 }

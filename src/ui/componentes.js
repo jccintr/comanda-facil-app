@@ -1,23 +1,52 @@
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { centavosParaTexto, digitosParaCentavos } from '../domain/money';
 import { cores, espaco } from './tema';
 
+/** true enquanto o teclado virtual está aberto. */
+function useTecladoAberto() {
+  const [aberto, setAberto] = useState(Keyboard.isVisible());
+  useEffect(() => {
+    const a = Keyboard.addListener('keyboardDidShow', () => setAberto(true));
+    const b = Keyboard.addListener('keyboardDidHide', () => setAberto(false));
+    return () => { a.remove(); b.remove(); };
+  }, []);
+  return aberto;
+}
+
+/**
+ * Empurra o conteúdo para cima do teclado. Com edge-to-edge (padrão no Expo 54 / Android 15+) o
+ * windowSoftInputMode="adjustResize" não encolhe mais a janela, então o app tem de fazer isso sozinho.
+ * Precisa ficar na raiz da tela (y = 0): o KeyboardAvoidingView mede a própria posição em relação ao pai.
+ */
+export function EvitaTeclado({ style, children }) {
+  return (
+    <KeyboardAvoidingView behavior="padding" style={[{ flex: 1 }, style]}>
+      {children}
+    </KeyboardAvoidingView>
+  );
+}
+
 /**
  * O app desenha por baixo da barra de status (edge-to-edge): a faixa de cima ganha a cor do cabeçalho (ou do fundo,
- * em tela sem cabeçalho) e a de baixo, a do fundo.
+ * em tela sem cabeçalho) e a de baixo, a do fundo. Também afasta o conteúdo do teclado virtual.
  */
 export function Bordas({ topo = cores.superficie, fundo = cores.fundo, children }) {
+  const teclado = useTecladoAberto();
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: topo }} edges={['top']}>
-      {/* texto da barra de status contrastando com a faixa de cima: branco no cabeçalho escuro (tela inicial).
-          Cada tela empilhada põe a sua; ao voltar, a da tela de baixo vale de novo */}
-      <StatusBar style={topo === cores.primaria ? 'light' : 'dark'} />
-      <SafeAreaView style={{ flex: 1, backgroundColor: fundo }} edges={['bottom']}>
-        {children}
+    <EvitaTeclado style={{ backgroundColor: fundo }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: topo }} edges={['top']}>
+        {/* texto da barra de status contrastando com a faixa de cima: branco no cabeçalho escuro (tela inicial).
+            Cada tela empilhada põe a sua; ao voltar, a da tela de baixo vale de novo */}
+        <StatusBar style={topo === cores.primaria ? 'light' : 'dark'} />
+        {/* com o teclado aberto a barra de navegação fica atrás dele: não sobra margem extra embaixo */}
+        <SafeAreaView style={{ flex: 1, backgroundColor: fundo }} edges={teclado ? [] : ['bottom']}>
+          {children}
+        </SafeAreaView>
       </SafeAreaView>
-    </SafeAreaView>
+    </EvitaTeclado>
   );
 }
 
@@ -140,14 +169,17 @@ export function Carregando({ texto }) {
 
 export function Janela({ visivel, titulo, children, aoFechar }) {
   return (
-    <Modal visible={visivel} transparent animationType="fade" onRequestClose={aoFechar}>
-      {/* janelas altas (PIN, impressão simulada) não ficam atrás das barras do sistema */}
-      <SafeAreaView style={s.modalFundo} edges={['top', 'bottom']}>
-        <View style={s.modal}>
-          {titulo ? <Text style={[s.titulo, { marginBottom: espaco(3) }]}>{titulo}</Text> : null}
-          <ScrollView keyboardShouldPersistTaps="handled" bounces={false}>{children}</ScrollView>
-        </View>
-      </SafeAreaView>
+    <Modal visible={visivel} transparent animationType="fade" onRequestClose={aoFechar} statusBarTranslucent navigationBarTranslucent>
+      {/* o Modal é outra janela: precisa do seu próprio EvitaTeclado (cadastros de bairro, entregador, cliente...) */}
+      <EvitaTeclado>
+        {/* janelas altas (PIN, impressão simulada) não ficam atrás das barras do sistema */}
+        <SafeAreaView style={s.modalFundo} edges={['top', 'bottom']}>
+          <View style={s.modal}>
+            {titulo ? <Text style={[s.titulo, { marginBottom: espaco(3) }]}>{titulo}</Text> : null}
+            <ScrollView keyboardShouldPersistTaps="handled" bounces={false}>{children}</ScrollView>
+          </View>
+        </SafeAreaView>
+      </EvitaTeclado>
     </Modal>
   );
 }
