@@ -73,7 +73,7 @@ export default function Impressora() {
           onChange={(v) => configurarImpressora({ imprimir_ao_salvar: v })} />
         <Interruptor rotulo="Junto, a via da cozinha" detalhe="Só os itens, em letra maior e sem preços" valor={impressoraCfg.via_cozinha}
           onChange={(v) => configurarImpressora({ via_cozinha: v })} />
-        <Interruptor rotulo="Cupom de entrega no delivery" detalhe="Endereço, volumes, quanto cobrar e troco" valor={impressoraCfg.entrega_ao_salvar}
+        <Interruptor rotulo="Cupom de entrega no delivery" detalhe="Endereço, itens, quanto cobrar e troco" valor={impressoraCfg.entrega_ao_salvar}
           onChange={(v) => configurarImpressora({ entrega_ao_salvar: v })} />
       </Cartao>
 

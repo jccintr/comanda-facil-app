@@ -1,13 +1,13 @@
 import { formatBRL } from '../domain/money.js';
 import { dataHoraCurta, diaPorExtenso, horaCurta } from '../domain/datas.js';
 import { detalhesLinha } from '../domain/cardapio.js';
-import { calcularTotais, formatarTelefone, linkMapa, rotuloForma, TIPOS, troco, volumes } from '../domain/pedido.js';
+import { calcularTotais, formatarTelefone, linkMapa, rotuloForma, TIPOS, troco } from '../domain/pedido.js';
 
 /*
  * Documentos impressos, como listas de blocos (ver escpos.js). Bobina de 58 mm = 32 colunas.
  *  - pedido: via do cliente/balcão, com itens e valores
  *  - cozinha: só o que preparar, em letra maior e sem preços
- *  - entrega: o que o entregador precisa (endereço, volumes, quanto cobrar e troco), sem os itens
+ *  - entrega: o que o entregador precisa (endereço, itens e quantidades sem valores, quanto cobrar e troco)
  *  - resumo do dia e página de teste
  */
 
@@ -111,7 +111,7 @@ export function blocosCozinha(p) {
   return b;
 }
 
-/** Cupom de entrega: endereço, volumes, quanto cobrar e troco. Sem a lista de itens. */
+/** Cupom de entrega: endereço, itens e quantidades (sem valores), quanto cobrar e troco. */
 export function blocosEntrega(p, loja = {}, { qrMapa = true } = {}) {
   const t = calcularTotais(p);
   const b = [centro(loja.nome || 'Comanda Fácil', { bold: true }), centro('CUPOM DE ENTREGA')];
@@ -119,8 +119,8 @@ export function blocosEntrega(p, loja = {}, { qrMapa = true } = {}) {
   if (p.cliente_nome) b.push(texto(p.cliente_nome, { bold: true, size: 'alto' }));
   if (p.cliente_telefone) b.push(texto(`Tel: ${formatarTelefone(p.cliente_telefone)}`, { bold: true }));
   b.push(...blocosEndereco(p), sep());
-  const v = volumes(p);
-  b.push(centro(`${v} ${v === 1 ? 'VOLUME' : 'VOLUMES'}`, { bold: true, size: 2 }), sep());
+  for (const l of p.linhas) b.push(texto(`${l.quantidade}x ${l.nome}`, { bold: true }));
+  b.push(sep());
   if (p.pago) {
     b.push(centro('PAGO - NAO COBRAR', { bold: true, size: 'alto' }));
   } else {

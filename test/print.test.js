@@ -172,11 +172,14 @@ describe('layouts', () => {
     expect(txt(L.blocosCozinha({ ...delivery, cliente_nome: '', observacao: '', linhas: [refri] }))).toContain('20:47');
   });
 
-  it('cupom de entrega: volumes, cobrar e levar troco, QR do mapa, sem itens', () => {
+  it('cupom de entrega: itens sem valor, cobrar e levar troco, QR do mapa', () => {
     const b = L.blocosEntrega(delivery, loja);
     const t = txt(b);
-    expect(t).not.toContain('X-Bacon');
-    expect(t).toContain('3   V O L U M E S'); // refrigerante com 0 volume fica de fora
+    expect(t).toContain('2x X-Bacon');
+    expect(t).toContain('1x Pizza Grande 2 sabores');
+    expect(t).toContain('1x Refrigerante 2 L');
+    expect(t).not.toContain('64,00'); // sem o valor dos itens
+    expect(t).not.toContain('VOLUME');
     expect(t).toContain('COBRAR');
     expect(t).toContain('R $   1 4 0 , 0 0');
     expect(t).toMatch(/LEVAR TROCO +R\$ 60,00/);
@@ -184,7 +187,7 @@ describe('layouts', () => {
     expect(b.find((x) => x.t === 'qr').data).toContain('Braz%C3%B3polis');
     const pago = txt(L.blocosEntrega({ ...delivery, pago: true, entrega_gratis: true, volumes_ajuste: 1, cliente_nome: '', cliente_telefone: '', entregador_nome: '', observacao: '', complemento: '' }, {}, { qrMapa: false }));
     expect(pago).toContain('PAGO - NAO COBRAR');
-    expect(pago).toContain('1   V O L U M E');
+    expect(pago).toContain('2x X-Bacon');
     expect(pago).toContain('Entrega gratis');
     expect(pago).not.toContain('[QR]');
     const pix = txt(L.blocosEntrega({ ...delivery, forma_pagamento: 'pix' }, loja));
